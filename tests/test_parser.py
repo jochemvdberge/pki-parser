@@ -193,6 +193,9 @@ def test_cli_csv_format(tmp_path, capsys):
     # data row should match header field count
     data_row = lines[1]
     assert data_row.count(";") == header.count(";")
+    subject, issuer = data_row.split(";", maxsplit=2)[:2]
+    assert subject.startswith('"') and subject.endswith('"')
+    assert issuer.startswith('"') and issuer.endswith('"')
 
 
 def test_cli_markdown_format_explicit(tmp_path, capsys):

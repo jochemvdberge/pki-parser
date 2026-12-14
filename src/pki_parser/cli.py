@@ -321,9 +321,19 @@ def _format_csv(infos: Iterable[dict]) -> str:
             headers.append(h)
 
     output = StringIO()
-    writer = csv.DictWriter(output, fieldnames=headers, delimiter=";")
-    writer.writeheader()
-    writer.writerows(rows)
+    writer = csv.writer(output, delimiter=";")
+    writer.writerow(headers)
+    for row in rows:
+        fields = []
+        for header in headers:
+            value = row.get(header, "")
+            text = str(value)
+            if header in ("subject", "issuer") or any(
+                character in text for character in (';', '"', "\r", "\n")
+            ):
+                text = '"' + text.replace('"', '""') + '"'
+            fields.append(text)
+        output.write(";".join(fields) + "\r\n")
     return output.getvalue().rstrip("\n")
 
 
